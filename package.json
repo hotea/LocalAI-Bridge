@@ -1,0 +1,23 @@
+{
+  "name": "localai-bridge",
+  "version": "0.1.0",
+  "description": "Local AI Gateway — expose locally authenticated AI CLI tools as OpenAI-compatible API",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node --import tsx src/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true,
+  "dependencies": {
+    "@hono/node-server": "^1.19.9",
+    "@types/node": "^25.2.2",
+    "hono": "^4.11.9",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
