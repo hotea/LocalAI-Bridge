@@ -7,7 +7,7 @@ Runs on `127.0.0.1` only. Credentials are read from existing local config files 
 ## Quick Start
 
 ```bash
-git clone https://github.com/SuKiN-a/LocalAI-Bridge.git
+git clone https://github.com/hotea/LocalAI-Bridge.git
 cd LocalAI-Bridge
 npm install
 npm run dev
@@ -16,7 +16,7 @@ npm run dev
 Or one-click install:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SuKiN-a/LocalAI-Bridge/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/hotea/LocalAI-Bridge/main/install.sh | bash
 ```
 
 The server starts at `http://127.0.0.1:6271`.
@@ -407,7 +407,7 @@ MIT
 ## 快速开始
 
 ```bash
-git clone https://github.com/SuKiN-a/LocalAI-Bridge.git
+git clone https://github.com/hotea/LocalAI-Bridge.git
 cd LocalAI-Bridge
 npm install
 npm run dev
@@ -416,7 +416,7 @@ npm run dev
 或一键安装：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/SuKiN-a/LocalAI-Bridge/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/hotea/LocalAI-Bridge/main/install.sh | bash
 ```
 
 服务启动于 `http://127.0.0.1:6271`。
