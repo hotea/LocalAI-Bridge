@@ -11,6 +11,7 @@ import { healthRoute } from './routes/health.js';
 import { modelsRoute } from './routes/models.js';
 import { chatCompletionsRoute } from './routes/chat-completions.js';
 import { messagesRoute } from './routes/messages.js';
+import { configRoute } from './routes/config.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(__dirname, '..');
@@ -39,6 +40,27 @@ export function createApp(registry: ProviderRegistry): Hono {
   app.route('/', modelsRoute(registry));
   app.route('/', chatCompletionsRoute(registry));
   app.route('/', messagesRoute(registry));
+  app.route('/', configRoute());
+
+  // ── UI routes ──────────────────────────────────────────
+
+  // Serve the configuration UI
+  app.get('/', (c) => {
+    try {
+      const htmlPath = resolve(__dirname, 'ui/index.html');
+      const html = readFileSync(htmlPath, 'utf-8');
+      return c.html(html);
+    } catch (err) {
+      console.error('[UI] Failed to load index.html:', err);
+      console.error('[UI] __dirname:', __dirname);
+      console.error('[UI] Attempted path:', resolve(__dirname, 'ui/index.html'));
+      return c.text('UI not found. Server may need to be restarted.', 404);
+    }
+  });
+
+  app.get('/ui', (c) => {
+    return c.redirect('/');
+  });
 
   // ── Antigravity OAuth routes ──────────────────────────
 

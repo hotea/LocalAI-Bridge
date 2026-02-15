@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LocalAI Bridge - 配置管理</title>
+  <style>
+    :root {
+      --bg-primary: #1a1a2e;
+      --bg-secondary: #16213e;
+      --bg-card: #0f3460;
+      --text-primary: #e8e8e8;
+      --text-secondary: #a0a0a0;
+      --accent: #e94560;
+      --accent-hover: #ff6b6b;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --border: #2d3a5a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: var(--text-secondary);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+    }
+
+    .status-dot.ok { background: var(--success); }
+    .status-dot.error { background: var(--accent); }
+    .status-dot.warning { background: var(--warning); }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .tab {
+      padding: 0.75rem 1.5rem;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1rem;
+      border-radius: 8px 8px 0 0;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      color: var(--text-primary);
+      background: var(--bg-secondary);
+    }
+
+    .tab.active {
+      color: var(--accent);
+      background: var(--bg-secondary);
+      font-weight: 600;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .providers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .provider-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .provider-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .provider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .provider-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 50px;
+      height: 26px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-secondary);
+      border-radius: 26px;
+      transition: 0.3s;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: var(--text-secondary);
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--accent);
+    }
+
+    .toggle-switch input:checked + .toggle-slider:before {
+      transform: translateX(24px);
+      background: white;
+    }
+
+    .provider-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .provider-config {
+      margin-top: 1rem;
+    }
+
+    .config-item {
+      margin-bottom: 1rem;
+    }
+
+    .config-item label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+    }
+
+    .config-item input,
+    .config-item select {
+      width: 100%;
+      padding: 0.5rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .config-item input:focus,
+    .config-item select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Model select with curl button */
+    .model-select-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: stretch;
+    }
+
+    .model-select-row select {
+      flex: 1;
+      border-radius: 6px 0 0 6px;
+    }
+
+    .model-select-row .curl-btn {
+      padding: 0.5rem 0.75rem;
+      background: var(--accent);
+      border: none;
+      border-radius: 0 6px 6px 0;
+      color: white;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .model-select-row .curl-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .models-list {
+      margin-top: 1rem;
+    }
+
+    .models-list h4 {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .model-tag {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      background: var(--bg-secondary);
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin: 0.25rem 0.25rem 0.25rem 0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .model-tag:hover {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+
+    .model-tag.selected {
+      background: var(--accent);
+      color: white;
+    }
+
+    .model-tag.selected:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Test button */
+    .test-btn {
+      padding: 0.4rem 0.8rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+      margin-left: 0.5rem;
+    }
+
+    .test-btn:hover {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+
+    .test-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .test-btn.testing {
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .test-btn.success {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .test-btn.error {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .provider-actions {
+      display: flex;
+      align-items: center;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .test-result {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-left: 0.75rem;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .test-result.success {
+      color: var(--success);
+    }
+
+    .test-result.error {
+      color: var(--accent);
+    }
+
+    /* Aliases Section */
+    .aliases-section {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .aliases-section h3 {
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .alias-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      padding: 0.75rem;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+    }
+
+    .alias-row input {
+      padding: 0.5rem;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .alias-row input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-danger:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-icon {
+      padding: 0.4rem 0.6rem;
+      font-size: 1rem;
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-bar .left {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: 1rem 1.5rem;
+      background: var(--bg-card);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      border-color: var(--success);
+    }
+
+    .toast.error {
+      border-color: var(--accent);
+    }
+
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Server Config Section */
+    .server-config {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .server-config h3 {
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .info-box {
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .info-box p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .info-box code {
+      background: var(--bg-primary);
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>LocalAI Bridge</h1>
+      <p>LLM 网关配置管理</p>
+    </header>
+
+    <div class="status-bar" id="statusBar">
+      <div class="loading">
+        <div class="spinner"></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="providers">提供商</button>
+      <button class="tab" data-tab="aliases">模型别名</button>
+      <button class="tab" data-tab="server">服务器设置</button>
+    </div>
+
+    <div id="providersTab" class="tab-content active">
+      <div class="providers-grid" id="providersGrid">
+        <div class="loading">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="aliasesTab" class="tab-content">
+      <div class="aliases-section">
+        <h3>模型别名</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">
+          配置模型别名，将简短的名称映射到 "provider:model" 格式
+        </p>
+        <div id="aliasesList"></div>
+        <button class="btn btn-secondary" id="addAliasBtn" style="margin-top: 1rem;">
+          + 添加别名
+        </button>
+      </div>
+    </div>
+
+    <div id="serverTab" class="tab-content">
+      <div class="server-config">
+        <h3>服务器配置</h3>
+        <div class="config-grid">
+          <div class="config-item">
+            <label>绑定地址</label>
+            <input type="text" id="serverHost" placeholder="127.0.0.1">
+          </div>
+          <div class="config-item">
+            <label>端口</label>
+            <input type="number" id="serverPort" placeholder="6271">
+          </div>
+        </div>
+        <div class="info-box">
+          <p>
+            <strong>注意:</strong> 修改服务器配置需要重启服务才能生效。
+            可以通过环境变量 <code>LOCALAI_HOST</code> 和 <code>LOCALAI_PORT</code> 覆盖这些设置。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="left">
+        <button class="btn btn-secondary" id="refreshBtn">刷新</button>
+        <button class="btn btn-secondary" id="resetBtn">重置为默认</button>
+      </div>
+      <button class="btn btn-primary" id="saveBtn">保存配置</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // State
+    let config = null;
+    let healthStatus = {};
+    let hasChanges = false;
+    let liveModels = {}; // Models fetched from /v1/models API
+
+    // DOM Elements
+    const statusBar = document.getElementById('statusBar');
+    const providersGrid = document.getElementById('providersGrid');
+    const aliasesList = document.getElementById('aliasesList');
+    const toast = document.getElementById('toast');
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab + 'Tab').classList.add('active');
+      });
+    });
+
+    // Toast notification
+    function showToast(message, type = 'success') {
+      toast.textContent = message;
+      toast.className = 'toast ' + type + ' show';
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Load config and health status
+    async function loadData() {
+      try {
+        const [configRes, healthRes, modelsRes] = await Promise.all([
+          fetch('/api/config'),
+          fetch('/health'),
+          fetch('/v1/models')
+        ]);
+
+        if (!configRes.ok) throw new Error('Failed to load config');
+
+        config = await configRes.json();
+        healthStatus = healthRes.ok ? await healthRes.json() : {};
+
+        // Parse live models from API and group by provider
+        if (modelsRes.ok) {
+          const modelsData = await modelsRes.json();
+          liveModels = {};
+          for (const model of modelsData.data || []) {
+            const [provider, modelId] = model.id.includes(':')
+              ? model.id.split(':', 2)
+              : [model.owned_by, model.id];
+            if (!liveModels[provider]) liveModels[provider] = [];
+            liveModels[provider].push({ id: modelId, name: model.id });
+          }
+        }
+
+        renderStatusBar();
+        renderProviders();
+        renderAliases();
+        renderServerConfig();
+        hasChanges = false;
+      } catch (err) {
+        showToast('加载配置失败: ' + err.message, 'error');
+        providersGrid.innerHTML = '<p style="color: var(--accent);">加载失败，请检查服务器连接</p>';
+      }
+    }
+
+    // Render status bar
+    function renderStatusBar() {
+      const providers = Object.keys(config.providers);
+      let html = '';
+
+      providers.forEach(name => {
+        const providerConfig = config.providers[name];
+        const health = healthStatus.providers?.[name];
+        let status = 'warning';
+        let statusText = '未检测';
+
+        if (!providerConfig.enabled) {
+          status = 'warning';
+          statusText = '已禁用';
+        } else if (health?.ok) {
+          status = 'ok';
+          statusText = '正常';
+        } else if (health) {
+          status = 'error';
+          statusText = '异常';
+        }
+
+        html += `
+          <div class="status-item">
+            <span class="status-dot ${status}"></span>
+            <span>${getProviderDisplayName(name)}: ${statusText}</span>
+          </div>
+        `;
+      });
+
+      statusBar.innerHTML = html;
+    }
+
+    // Get provider display name
+    function getProviderDisplayName(name) {
+      const names = {
+        'claude-code': 'Claude Code',
+        'copilot': 'GitHub Copilot',
+        'kiro': 'AWS Kiro',
+        'antigravity': 'Google Antigravity'
+      };
+      return names[name] || name;
+    }
+
+    // Render providers
+    function renderProviders() {
+      const providers = Object.entries(config.providers);
+      let html = '';
+
+      providers.forEach(([name, providerConfig]) => {
+        const health = healthStatus.providers?.[name];
+        let statusText = '未检测';
+        let statusClass = '';
+
+        if (!providerConfig.enabled) {
+          statusText = '已禁用';
+          statusClass = 'warning';
+        } else if (health?.ok) {
+          statusText = health.message || '连接正常';
+          statusClass = 'ok';
+        } else if (health) {
+          statusText = health.message || '连接失败';
+          statusClass = 'error';
+        }
+
+        html += `
+          <div class="provider-card" data-provider="${name}">
+            <div class="provider-header">
+              <span class="provider-name">${getProviderDisplayName(name)}</span>
+              <label class="toggle-switch">
+                <input type="checkbox" ${providerConfig.enabled ? 'checked' : ''}
+                       onchange="toggleProvider('${name}', this.checked)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="provider-status">
+              <span class="status-dot ${statusClass}"></span>
+              <span>${statusText}</span>
+            </div>
+            <div class="provider-config">
+              ${renderProviderConfig(name, providerConfig)}
+            </div>
+            <div class="models-list">
+              <h4>可用模型 ${liveModels[name] ? '<span style="color: var(--success); font-size: 0.7rem;">(实时)</span>' : ''}</h4>
+              ${renderModels(name, liveModels[name] || providerConfig.models, providerConfig.defaultModel)}
+            </div>
+            <div class="provider-actions">
+              <button class="test-btn" id="test-${name}" onclick="testProvider('${name}')">
+                检测连接
+              </button>
+              <span class="test-result" id="test-result-${name}"></span>
+            </div>
+          </div>
+        `;
+      });
+
+      providersGrid.innerHTML = html;
+    }
+
+    // Render provider-specific config
+    function renderProviderConfig(name, providerConfig) {
+      // Use live models if available, otherwise fall back to config models
+      const models = liveModels[name] || providerConfig.models;
+      let html = `
+        <div class="config-item">
+          <label>默认模型</label>
+          <div class="model-select-row">
+            <select id="model-select-${name}" onchange="updateProviderConfig('${name}', 'defaultModel', this.value); renderProviders();">
+              ${models.map(m =>
+                `<option value="${m.id}" ${m.id === providerConfig.defaultModel ? 'selected' : ''}>${m.id}</option>`
+              ).join('')}
+            </select>
+            <button class="curl-btn" onclick="copyModelCurl('${name}:' + document.getElementById('model-select-${name}').value)" title="复制 curl 命令">
+              curl
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (name === 'claude-code') {
+        html += `
+          <div class="config-item">
+            <label>CLI 路径</label>
+            <input type="text" value="${providerConfig.cliBinary || 'claude'}"
+                   onchange="updateProviderConfig('${name}', 'cliBinary', this.value)">
+          </div>
+          <div class="config-item">
+            <label>超时时间 (ms)</label>
+            <input type="number" value="${providerConfig.timeoutMs || 300000}"
+                   onchange="updateProviderConfig('${name}', 'timeoutMs', parseInt(this.value))">
+          </div>
+        `;
+      }
+
+      if (name === 'kiro') {
+        html += `
+          <div class="config-item">
+            <label>AWS 区域</label>
+            <input type="text" value="${providerConfig.region || 'us-east-1'}"
+                   onchange="updateProviderConfig('${name}', 'region', this.value)">
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    // Render models - click to select
+    function renderModels(providerName, models, defaultModel) {
+      return models.map(m => {
+        const isSelected = m.id === defaultModel;
+        return `<span class="model-tag ${isSelected ? 'selected' : ''}" onclick="selectModel('${providerName}', '${m.id}')">${m.id}</span>`;
+      }).join('');
+    }
+
+    // Select a model from the available models list
+    function selectModel(providerName, modelId) {
+      config.providers[providerName].defaultModel = modelId;
+      hasChanges = true;
+      renderProviders();
+    }
+
+    // Generate and copy curl command for a model
+    function copyModelCurl(modelName) {
+      const baseUrl = `http://${config.host}:${config.port}`;
+      const curlCommand = `curl -X POST "${baseUrl}/v1/chat/completions" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "${modelName}",
+    "messages": [{"role": "user", "content": "Hello!"}],
+    "stream": false
+  }'`;
+
+      navigator.clipboard.writeText(curlCommand).then(() => {
+        showToast(`已复制 ${modelName} 的 curl 命令`);
+      }).catch(err => {
+        showToast('复制失败: ' + err.message, 'error');
+      });
+    }
+
+    // Test provider connection with a real request
+    async function testProvider(providerName) {
+      const btn = document.getElementById(`test-${providerName}`);
+      const resultSpan = document.getElementById(`test-result-${providerName}`);
+      const providerConfig = config.providers[providerName];
+
+      if (!providerConfig.enabled) {
+        showToast('请先启用该提供商', 'error');
+        return;
+      }
+
+      // Update button state
+      btn.disabled = true;
+      btn.className = 'test-btn testing';
+      btn.textContent = '检测中...';
+      resultSpan.textContent = '';
+      resultSpan.className = 'test-result';
+
+      try {
+        const modelId = providerConfig.defaultModel || providerConfig.models[0]?.id;
+        const fullModel = `${providerName}:${modelId}`;
+
+        const startTime = Date.now();
+        const res = await fetch('/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: fullModel,
+            messages: [{ role: 'user', content: 'Say "OK" and nothing else.' }],
+            max_tokens: 10,
+            stream: false
+          })
+        });
+
+        const elapsed = Date.now() - startTime;
+
+        if (res.ok) {
+          const data = await res.json();
+          const content = data.choices?.[0]?.message?.content || '';
+          btn.className = 'test-btn success';
+          btn.textContent = '检测成功';
+          resultSpan.className = 'test-result success';
+          resultSpan.textContent = `${elapsed}ms - "${content.substring(0, 20)}${content.length > 20 ? '...' : ''}"`;
+          resultSpan.title = content;
+        } else {
+          const err = await res.json().catch(() => ({}));
+          btn.className = 'test-btn error';
+          btn.textContent = '检测失败';
+          resultSpan.className = 'test-result error';
+          resultSpan.textContent = err.error?.message || `HTTP ${res.status}`;
+          resultSpan.title = JSON.stringify(err, null, 2);
+        }
+      } catch (err) {
+        btn.className = 'test-btn error';
+        btn.textContent = '检测失败';
+        resultSpan.className = 'test-result error';
+        resultSpan.textContent = err.message;
+        resultSpan.title = err.message;
+      }
+
+      // Reset button after 5 seconds
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.className = 'test-btn';
+        btn.textContent = '检测连接';
+      }, 5000);
+    }
+
+    // Toggle provider
+    function toggleProvider(name, enabled) {
+      config.providers[name].enabled = enabled;
+      hasChanges = true;
+      renderStatusBar();
+    }
+
+    // Update provider config
+    function updateProviderConfig(name, key, value) {
+      config.providers[name][key] = value;
+      hasChanges = true;
+    }
+
+    // Render aliases
+    function renderAliases() {
+      const aliases = Object.entries(config.modelAliases || {});
+      let html = '';
+
+      aliases.forEach(([alias, target], index) => {
+        html += `
+          <div class="alias-row">
+            <input type="text" value="${alias}" placeholder="别名"
+                   onchange="updateAlias(${index}, 'alias', this.value, '${alias}')">
+            <input type="text" value="${target}" placeholder="目标 (provider:model)"
+                   onchange="updateAlias(${index}, 'target', this.value, '${alias}')">
+            <button class="btn btn-danger btn-icon" onclick="removeAlias('${alias}')">×</button>
+          </div>
+        `;
+      });
+
+      aliasesList.innerHTML = html || '<p style="color: var(--text-secondary);">暂无别名配置</p>';
+    }
+
+    // Update alias
+    function updateAlias(index, type, value, oldAlias) {
+      const entries = Object.entries(config.modelAliases);
+      if (type === 'alias') {
+        const target = config.modelAliases[oldAlias];
+        delete config.modelAliases[oldAlias];
+        config.modelAliases[value] = target;
+      } else {
+        config.modelAliases[oldAlias] = value;
+      }
+      hasChanges = true;
+    }
+
+    // Remove alias
+    function removeAlias(alias) {
+      delete config.modelAliases[alias];
+      hasChanges = true;
+      renderAliases();
+    }
+
+    // Add alias
+    document.getElementById('addAliasBtn').addEventListener('click', () => {
+      const newAlias = 'new-alias-' + Date.now();
+      config.modelAliases[newAlias] = 'provider:model';
+      hasChanges = true;
+      renderAliases();
+    });
+
+    // Render server config
+    function renderServerConfig() {
+      document.getElementById('serverHost').value = config.host || '127.0.0.1';
+      document.getElementById('serverPort').value = config.port || 6271;
+    }
+
+    // Server config change handlers
+    document.getElementById('serverHost').addEventListener('change', (e) => {
+      config.host = e.target.value;
+      hasChanges = true;
+    });
+
+    document.getElementById('serverPort').addEventListener('change', (e) => {
+      config.port = parseInt(e.target.value);
+      hasChanges = true;
+    });
+
+    // Save config
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(config)
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || 'Save failed');
+        }
+
+        showToast('配置已保存');
+        hasChanges = false;
+      } catch (err) {
+        showToast('保存失败: ' + err.message, 'error');
+      }
+    });
+
+    // Refresh
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      if (hasChanges && !confirm('有未保存的更改，确定要刷新吗？')) {
+        return;
+      }
+      loadData();
+      showToast('已刷新');
+    });
+
+    // Reset to default
+    document.getElementById('resetBtn').addEventListener('click', async () => {
+      if (!confirm('确定要重置为默认配置吗？这将覆盖所有自定义设置。')) {
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/config/reset', { method: 'POST' });
+        if (!res.ok) throw new Error('Reset failed');
+
+        await loadData();
+        showToast('已重置为默认配置');
+      } catch (err) {
+        showToast('重置失败: ' + err.message, 'error');
+      }
+    });
+
+    // Warn before leaving with unsaved changes
+    window.addEventListener('beforeunload', (e) => {
+      if (hasChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // Initial load
+    loadData();
+  </script>
+</body>
+</html>
